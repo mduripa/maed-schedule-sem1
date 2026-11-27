@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAEd 1B Schedule</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#10131b);--ink:light-dark(#141824,#eef0f6);--muted:light-dark(#5d6476,#9ba3b8);
+  --line:light-dark(#e4e7ee,#262b39);--soft:light-dark(#f3f5f9,#181c27);
+  --mark:light-dark(#2b4a80,#7fa2e0);--ayessa:light-dark(#8a1c2b,#e88a97);--ok:light-dark(#17804a,#4fd08a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:780px;margin:0 auto;padding:clamp(20px,4vw,44px) max(4vw,16px) 60px}
+h1{font:700 clamp(28px,5vw,40px)/1.05 Sora,sans-serif;margin:0;text-wrap:balance}
+.sub{color:var(--muted);margin:6px 0 20px;font-size:15px}
+.status{font-size:13px;color:var(--muted);margin:-12px 0 16px;min-height:1em}
+.status.warn{color:var(--ayessa)}
+.tabs{display:flex;gap:8px;margin-bottom:22px;flex-wrap:wrap}
+.tab{flex:1 1 120px;min-height:46px;border:2px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:12px;font:600 15px Inter,sans-serif;cursor:pointer}
+.tab[aria-selected=true]{border-color:var(--c);background:var(--c);color:var(--bg)}
+.tab[data-who=mark]{--c:var(--mark)}.tab[data-who=ayessa]{--c:var(--ayessa)}.tab[data-who=both]{--c:var(--ink)}
+.day{margin:0 0 26px}
+.day h2{font:600 13px Inter,sans-serif;color:var(--muted);margin:0 0 6px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.day h2 b{color:var(--ok);font-weight:600;margin-left:6px}
+.row{display:grid;grid-template-columns:116px minmax(0,1fr);gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.t{font:700 20px/1.15 Sora,sans-serif;color:var(--c);white-space:nowrap}
+.t small{display:block;font:500 13px Inter,sans-serif;color:var(--muted);margin-top:3px}
+.row[data-who=mark]{--c:var(--mark)}.row[data-who=ayessa]{--c:var(--ayessa)}
+.subj{font-weight:600;font-size:17px;line-height:1.3}
+.meta{color:var(--muted);font-size:14px;margin-top:2px}
+.who{display:inline-block;font-size:12px;font-weight:600;color:var(--c);margin-left:6px}
+.now{display:inline-block;background:var(--ok);color:var(--bg);font-size:12px;font-weight:600;padding:1px 8px;border-radius:20px;margin-left:6px;vertical-align:2px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.btn{min-height:40px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);
+  font:600 14px Inter,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn.join{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.btn.danger{color:var(--ayessa)}
+.btn:focus-visible,.tab:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+.nolink{font-size:13px;color:var(--muted);align-self:center}
+.empty{padding:34px 16px;text-align:center;color:var(--muted);background:var(--soft);border-radius:14px}
+.sheet{background:var(--soft);border-radius:16px;padding:18px;margin-top:10px}
+.sheet h3{font:700 19px Sora,sans-serif;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.full{grid-column:1/-1}
+label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:4px}
+input,select{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;
+  font:16px Inter,sans-serif;background:var(--bg);color:var(--ink)}
+.formacts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.primary{background:var(--c,var(--mark));border-color:var(--c,var(--mark));color:var(--bg)}
+.btn:disabled{opacity:.6;cursor:wait}
+.note{font-size:13px;color:var(--muted);margin-top:10px}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:92px minmax(0,1fr);gap:10px}.t{font-size:17px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Schedule for MAEd 1B</h1>
+  <p class="sub">Sir Mark and Ma'am Ayessa's classes, in one place.</p>
+  <p class="status" id="status">Loading schedule…</p>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-who="mark" aria-selected="true">Sir Mark</button>
+    <button class="tab" role="tab" data-who="ayessa" aria-selected="false">Ma'am Ayessa</button>
+    <button class="tab" role="tab" data-who="both" aria-selected="false">Both</button>
+  </div>
+
+  <section id="list"></section>
+
+  <section class="sheet" id="sheet">
+    <h3 id="formTitle">Add a class for Sir Mark</h3>
+    <form id="form" autocomplete="off">
+      <div class="grid">
+        <div class="full"><label for="subject">Subject</label>
+          <input id="subject" required maxlength="120" placeholder="e.g. Foundations of Educational Management"></div>
+        <div><label for="day">Day</label><select id="day"></select></div>
+        <div><label for="prof">Professor</label>
+          <input id="prof" maxlength="80" placeholder="e.g. Dr. Santos"></div>
+        <div><label for="start">Start time</label><input id="start" type="time" required></div>
+        <div><label for="end">End time</label><input id="end" type="time" required></div>
+        <div class="full"><label for="link">Class Link</label>
+          <input id="link" type="url" maxlength="500" placeholder="https://meet.google.com/…"></div>
+      </div>
+      <div class="formacts">
+        <button type="submit" class="btn primary" id="saveBtn">Add class</button>
+        <button type="button" class="btn" id="cancelBtn" hidden>Cancel</button>
+      </div>
+      <p class="note" id="formNote"></p>
+    </form>
+  </section>
+</div>
+
+<script>
+{
+/* ===== SETUP =====
+   Paste your Google Apps Script Web App URL here (ends with /exec).
+   Leave it empty to save only on this device. */
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwNWiOflkGI1B8bFOCldAAgvnNMu6ykpA2K-RkvwWJS2gsgZS6oauM-g0iTkOi70W_K/exec";
+
+const DAYS=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const NAMES={mark:"Sir Mark",ayessa:"Ma'am Ayessa"};
+const LS="maed1b-schedule-v2";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let classes=[], view="mark", editing=null, pendingDel=null, busy=false;
+
+try{const v=localStorage.getItem("maed1b-view");if(v&&(NAMES[v]||v==="both"))view=v;}catch(e){}
+$("day").innerHTML=DAYS.map(d=>`<option${d==="Saturday"?" selected":""}>${d}</option>`).join("");
+
+const fmt=t=>{if(!/^\d{1,2}:\d\d/.test(t||""))return"";let[h,m]=t.split(":").map(Number);const ap=h>=12?"PM":"AM";h=h%12||12;return`${h}:${String(m).padStart(2,"0")} ${ap}`;};
+const mins=t=>{const[h,m]=String(t||"0:0").split(":").map(Number);return(h||0)*60+(m||0);};
+const safeUrl=u=>{u=String(u||"").trim();if(!u)return"";if(!/^https?:\/\//i.test(u))u="https://"+u;try{const x=new URL(u);return/^https?:$/.test(x.protocol)?x.href:"";}catch(e){return"";}};
+const todayName=()=>DAYS[(new Date().getDay()+6)%7];
+const isNow=c=>{const n=new Date();if(c.day!==todayName())return false;const x=n.getHours()*60+n.getMinutes();return x>=mins(c.start)-15&&x<=mins(c.end);};
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const pad=t=>{const m=String(t||"").match(/^(\d{1,2}):(\d{2})/);return m?m[1].padStart(2,"0")+":"+m[2]:"";};
+const clean=x=>({id:String(x.id||""),who:x.who==="ayessa"?"ayessa":"mark",subject:String(x.subject||""),
+  day:DAYS.includes(x.day)?x.day:"Saturday",start:pad(x.start),end:pad(x.end),
+  prof:String(x.prof||""),link:String(x.link||"")});
+
+function setStatus(msg,warn){$("status").textContent=msg;$("status").classList.toggle("warn",!!warn);}
+
+/* ---- storage: Google Sheet (shared) or this device ---- */
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(classes));}catch(e){}}
+function loadLocal(){try{const r=JSON.parse(localStorage.getItem(LS)||"[]");return Array.isArray(r)?r.map(clean):[];}catch(e){return[];}}
+
+async function pull(){
+  if(!SCRIPT_URL){classes=loadLocal();setStatus("Saved on this device only. Add your Script URL to share with each other.");render();return;}
+  try{
+    const r=await fetch(SCRIPT_URL+"?t="+Date.now());
+    const j=await r.json();
+    if(!j.ok)throw new Error();
+    if(busy)return;
+    classes=(j.rows||[]).filter(x=>x.id).map(clean);
+    saveLocal();
+    setStatus("Synced — updated "+new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}));
+    render();
+  }catch(e){
+    if(!classes.length)classes=loadLocal();
+    setStatus("Can't reach the shared schedule. Showing the last saved copy.",true);render();
+  }
+}
+async function push(payload){
+  if(!SCRIPT_URL)return;
+  const r=await fetch(SCRIPT_URL,{method:"POST",body:JSON.stringify(payload)});
+  const j=await r.json();if(!j.ok)throw new Error(j.error||"failed");
+}
+
+function render(){
+  document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",String(t.dataset.who===view)));
+  const formWho=view==="both"?"mark":view;
+  if(!editing)$("formTitle").textContent="Add a class for "+NAMES[formWho];
+  $("sheet").style.setProperty("--c",`var(--${editing?editing.who:formWho})`);
+
+  const items=classes.filter(c=>view==="both"||c.who===view)
+    .sort((a,b)=>DAYS.indexOf(a.day)-DAYS.indexOf(b.day)||mins(a.start)-mins(b.start));
+  if(!items.length){
+    $("list").innerHTML=`<div class="empty">${view==="both"?"No classes yet.":"Wala pang class si "+esc(NAMES[view])+"."}<br>Add one using the form below.</div>`;
+    return;
+  }
+  const today=todayName();
+  $("list").innerHTML=DAYS.map(day=>{
+    const g=items.filter(c=>c.day===day);if(!g.length)return"";
+    return `<div class="day"><h2>${day}${day===today?"<b>Today</b>":""}</h2>`+g.map(c=>{
+      const url=safeUrl(c.link);
+      return `<div class="row" data-who="${c.who}">
+        <div class="t">${esc(fmt(c.start))}<small>to ${esc(fmt(c.end))}</small></div>
+        <div>
+          <div class="subj">${esc(c.subject)}${isNow(c)?'<span class="now">Now</span>':""}${view==="both"?`<span class="who">${esc(NAMES[c.who])}</span>`:""}</div>
+          <div class="meta">${c.prof?"Prof. "+esc(c.prof):"No professor added"}</div>
+          <div class="acts">
+            ${url?`<a class="btn join" href="${esc(url)}" target="_blank" rel="noopener">Join class</a><button class="btn" data-copy="${esc(c.id)}">Copy link</button>`:`<span class="nolink">No class link yet</span>`}
+            <button class="btn" data-edit="${esc(c.id)}">Edit</button>
+            <button class="btn danger" data-del="${esc(c.id)}">${pendingDel===c.id?"Tap again to delete":"Delete"}</button>
+          </div>
+        </div></div>`;}).join("")+`</div>`;
+  }).join("");
+}
+
+function resetForm(){editing=null;$("form").reset();$("day").value="Saturday";$("saveBtn").textContent="Add class";$("cancelBtn").hidden=true;$("formNote").textContent="";render();}
+
+$("form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(mins($("end").value)<=mins($("start").value)){$("formNote").textContent="End time should be after the start time.";return;}
+  const entry=clean({id:editing?editing.id:newId(),who:editing?editing.who:(view==="both"?"mark":view),
+    subject:$("subject").value.trim(),day:$("day").value,start:$("start").value,end:$("end").value,
+    prof:$("prof").value.trim(),link:$("link").value.trim()});
+  const before=classes.slice();
+  classes=editing?classes.map(c=>c.id===entry.id?entry:c):[...classes,entry];
+  saveLocal();
+  $("saveBtn").disabled=true;busy=true;
+  try{await push({action:"save",...entry});resetForm();}
+  catch(err){classes=before;saveLocal();$("formNote").textContent="Hindi na-save sa shared schedule. Please try again.";render();}
+  finally{$("saveBtn").disabled=false;busy=false;}
+});
+$("cancelBtn").addEventListener("click",resetForm);
+
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{
+  view=t.dataset.who;try{localStorage.setItem("maed1b-view",view);}catch(e){}
+  if(editing)resetForm();else render();
+}));
+
+$("list").addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b)return;
+  const find=id=>classes.find(c=>c.id===id);
+  if(b.dataset.copy){
+    const c=find(b.dataset.copy);if(!c)return;
+    try{await navigator.clipboard.writeText(safeUrl(c.link));b.textContent="Copied!";}catch(err){b.textContent="Can't copy";}
+    setTimeout(()=>{b.textContent="Copy link";},1500);
+  }
+  if(b.dataset.edit){
+    const c=find(b.dataset.edit);if(!c)return;
+    editing={id:c.id,who:c.who};
+    $("subject").value=c.subject;$("day").value=c.day;$("start").value=c.start;
+    $("end").value=c.end;$("prof").value=c.prof;$("link").value=c.link;
+    $("formTitle").textContent="Edit class for "+NAMES[c.who];$("saveBtn").textContent="Save changes";$("cancelBtn").hidden=false;
+    render();$("sheet").scrollIntoView({behavior:"smooth"});
+  }
+  if(b.dataset.del){
+    const id=b.dataset.del;
+    if(pendingDel!==id){pendingDel=id;render();setTimeout(()=>{if(pendingDel===id){pendingDel=null;render();}},3000);return;}
+    pendingDel=null;
+    const before=classes.slice();
+    classes=classes.filter(c=>c.id!==id);saveLocal();render();busy=true;
+    try{await push({action:"delete",id});}
+    catch(err){classes=before;saveLocal();setStatus("Hindi na-delete. Please try again.",true);render();}
+    finally{busy=false;}
+  }
+});
+
+render();
+pull();
+if(SCRIPT_URL)setInterval(()=>{if(!document.hidden&&!busy&&!editing)pull();},30000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&SCRIPT_URL&&!busy)pull();});
+setInterval(render,60000);
+}
+</script>
+</body>
+</html>
